@@ -1,0 +1,9 @@
+.zig-cache/
+zig-out/
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+guides/
+integrations.md
+LICENSE-UPSTREAM
+STATUS.md

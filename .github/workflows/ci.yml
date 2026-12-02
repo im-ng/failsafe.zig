@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig 0.17.0
+        run: |
+          curl -fsSL -o /tmp/zig.tar.xz \
+            https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz
+          mkdir -p "$HOME/.local"
+          tar -xf /tmp/zig.tar.xz -C "$HOME/.local"
+          echo "$HOME/.local/zig-x86_64-linux-0.17.0" >> "$GITHUB_PATH"
+
+      - name: Check version
+        run: zig version
+
+      - name: Format
+        run: zig fmt --check build.zig src examples
+
+      - name: Tests
+        run: zig build test
+
+      - name: ReleaseSafe tests
+        run: zig build test -Doptimize=ReleaseSafe
+
+      - name: Documentation snippets
+        run: zig build docs-examples
+
+      - name: Cross-target compile
+        run: zig test -target x86_64-linux -OReleaseSafe -fno-emit-bin failsafe.zig
+
+      - name: Documentation links
+        run: python3 scripts/check_docs.py
+
+      - name: Install Bun
+        run: |
+          curl -fsSL https://bun.sh/install | bash
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+
+      - name: Build documentation
+        run: |
+          bun install
+          bunx vitepress build docs

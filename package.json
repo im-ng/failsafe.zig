@@ -1,0 +1,17 @@
+{
+  "name": "failsafe-zig-docs",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "debug": "^4.3.7",
+    "mermaid": "11.12.1",
+    "vitepress": "2.0.0-alpha.12",
+    "vitepress-plugin-mermaid": "2.0.17"
+  },
+  "scripts": {
+    "docs:dev": "vitepress dev docs --host",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "gen:landing": "bun scripts/generate_landing_code.mjs"
+  }
+}

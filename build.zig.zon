@@ -1,0 +1,20 @@
+.{
+    .name = .failsafe,
+    .version = "0.1.0",
+    .fingerprint = 0x13be02497fa556cb,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "failsafe.zig",
+        "src",
+        "examples",
+        "docs",
+        "package.json",
+        "README.md",
+        "LICENSE",
+        "UPSTREAM.md",
+        "STATUS.md",
+    },
+}

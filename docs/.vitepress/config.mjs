@@ -1,0 +1,62 @@
+import { defineConfig } from "vitepress";
+import { withMermaid } from "vitepress-plugin-mermaid";
+
+// Set DOCS_BASE=/failsafe-zig/ when hosting under a subpath.
+const base = process.env.DOCS_BASE || "/";
+
+export default withMermaid(
+  defineConfig({
+    title: "failsafe.zig",
+    description: "Resilience patterns for Zig 0.17.0",
+    base,
+    head: [["link", { rel: "icon", href: `${base}favicon.ico` }]],
+    markdown: {
+      // Catppuccin Latte (light) and Mocha (dark). Token colors switch via
+      // VitePress's --shiki-dark rule; backgrounds switch in theme/shiki.css.
+      theme: { light: "catppuccin-latte", dark: "catppuccin-mocha" },
+    },
+    themeConfig: {
+      nav: [
+        { text: "Home", link: "/" },
+        { text: "Introduction", link: "/introduction" },
+        { text: "Overview", link: "/overview" },
+        { text: "Getting Started", link: "/started" },
+        { text: "Recipes", link: "/recipes" },
+        { text: "Implementation status", link: "/parity" },
+      ],
+      sidebar: [
+        { text: "Home", link: "/" },
+        { text: "Introduction", link: "/introduction" },
+        { text: "Preface", link: "/preface" },
+        { text: "How to read", link: "/reading-paths" },
+        { text: "Getting Started", link: "/started" },
+        { text: "Zig primer", link: "/zig-primer" },
+        {
+          text: "Guides",
+          items: [
+            { text: "Overview", link: "/overview" },
+            { text: "Architecture", link: "/architecture" },
+            { text: "Semantics reference", link: "/semantics" },
+            { text: "Failure paths", link: "/failure-paths" },
+            { text: "Policies", link: "/policies" },
+            { text: "Recipes", link: "/recipes" },
+            { text: "Cancellation & time", link: "/cancellation-and-time" },
+            { text: "Testing", link: "/testing" },
+            { text: "Troubleshooting", link: "/troubleshooting" },
+          ],
+        },
+        {
+          text: "Reference",
+          items: [
+            { text: "Implementation status", link: "/parity" },
+            { text: "Roadmap", link: "/roadmap" },
+            { text: "Attribution", link: "/attribution" },
+          ],
+        },
+      ],
+      socialLinks: [
+        { icon: "github", link: "https://gitea.pi/ng/failsafe-zig" },
+      ],
+    },
+  }),
+);

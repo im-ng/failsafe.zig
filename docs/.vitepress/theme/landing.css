@@ -1,0 +1,514 @@
+/* Landing styles use VitePress theme variables so light and dark mode match
+   the rest of the site. Only the accent colors are local to this page. */
+.fs-home {
+  --accent: #d9791f;
+  --call: #3d86c8;
+  --result: #d9822b;
+  --good: #3f9a62;
+  --term-bg: #100e0b;
+  --term-fg: #f3ead7;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+}
+
+html.dark .fs-home {
+  --accent: #eaa647;
+  --call: #78b6ec;
+  --result: #f0b65f;
+  --good: #9bc06f;
+  --term-bg: #060504;
+}
+
+.fs-home .container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.fs-home section {
+  position: relative;
+  padding-block: clamp(44px, 7vw, 84px);
+}
+
+.fs-home .eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.fs-home .eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.fs-home h1,
+.fs-home h2,
+.fs-home h3 {
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.fs-home h1 {
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  margin: 18px 0 0;
+}
+
+.fs-home h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  margin: 14px 0 10px;
+}
+
+.fs-home h3 {
+  font-size: 1.05rem;
+  margin: 0 0 8px;
+}
+
+.fs-home code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+/* hero */
+.fs-home .hero {
+  background: var(--vp-c-bg);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.fs-home .hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(340px, 1fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: center;
+}
+
+.fs-home .hl {
+  color: var(--accent);
+}
+
+.fs-home .lead {
+  margin-top: 22px;
+  max-width: 46ch;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+
+.fs-home .cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.fs-home .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.78em 1.25em;
+  border-radius: 999px;
+  border: 1.5px solid var(--vp-c-divider);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.fs-home .btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.fs-home .btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1206;
+}
+
+.fs-home .band {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: var(--vp-c-text-2);
+}
+
+.fs-home .band-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--good);
+  border: 1px solid var(--good);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+/* terminal */
+.fs-home .hero-term {
+  position: relative;
+}
+
+.fs-home .note {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+  z-index: 2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  color: var(--accent);
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  padding: 3px 10px;
+  transform: rotate(-2deg);
+}
+
+.fs-home .term {
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--term-bg);
+  border: 1px solid var(--vp-c-divider);
+}
+
+.fs-home .term-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fs-home .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.fs-home .dot.r { background: #ff5f57; }
+.fs-home .dot.y { background: #febc2e; }
+.fs-home .dot.g { background: #28c840; }
+
+.fs-home .term-title {
+  margin-left: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  color: #9a917e;
+}
+
+.fs-home .term-status {
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  border-radius: 999px;
+  padding: 2px 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.fs-home .term-status.live {
+  color: var(--good);
+  border: 1px solid var(--good);
+}
+
+.fs-home .term-status.paused {
+  color: #9a917e;
+  border: 1px solid #9a917e;
+}
+
+.fs-home .term-body {
+  margin: 0;
+  padding: 18px 18px 24px;
+  min-height: 280px;
+  color: var(--term-fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.fs-home .term-body .line {
+  display: block;
+}
+
+.fs-home .term-body .p {
+  color: var(--accent);
+}
+
+.fs-home .cursor {
+  color: var(--accent);
+  animation: fs-blink 1s steps(1) infinite;
+}
+
+@keyframes fs-blink {
+  50% { opacity: 0; }
+}
+
+/* interactive chain */
+.fs-home .chain {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.fs-home .section-lead {
+  max-width: 64ch;
+  color: var(--vp-c-text-2);
+  line-height: 1.6;
+}
+
+.fs-home .chain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 32px);
+  margin-top: 28px;
+}
+
+.fs-home .lane-title {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-2);
+  margin-bottom: 12px;
+}
+
+.fs-home .step {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 13px 15px;
+  margin-bottom: 9px;
+  border-radius: 10px;
+  border: 1.5px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.fs-home .step:hover {
+  transform: translateX(3px);
+}
+
+.fs-home .step .num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--vp-c-bg-soft);
+  flex: none;
+}
+
+.fs-home .call-step.active {
+  border-color: var(--call);
+  background: rgba(61, 134, 200, 0.12);
+}
+
+.fs-home .result-step.active {
+  border-color: var(--result);
+  background: rgba(217, 130, 43, 0.12);
+}
+
+.fs-home .detail {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-left: 4px solid var(--accent);
+  background: var(--vp-c-bg-soft);
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.fs-home .detail p {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  line-height: 1.55;
+}
+
+.fs-home .detail code {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  word-break: break-word;
+}
+
+.fs-home .code-preview {
+  margin-top: 22px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+}
+
+.fs-home .code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+}
+
+.fs-home .code-file {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.fs-home .code-note {
+  color: var(--vp-c-text-2);
+}
+
+/* Code preview. The Shiki <pre> carries both Catppuccin themes inline (Latte
+   colors by default, --shiki-dark variables for dark mode). VitePress's global
+   `.dark .shiki span` rule switches token colors; shiki.css switches the
+   background. These rules only handle spacing and scroll. */
+.fs-home .code-preview pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.fs-home .short-note {
+  margin-top: 16px;
+  color: var(--vp-c-text-2);
+  font-size: 0.92rem;
+}
+
+/* cards */
+.fs-home .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.fs-home .card {
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.fs-home .card p {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  line-height: 1.55;
+  font-size: 0.94rem;
+}
+
+/* more */
+.fs-home .more {
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+}
+
+.fs-home .paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.fs-home .path {
+  display: block;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.fs-home .path:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.fs-home .path .eyebrow {
+  font-size: 0.68rem;
+}
+
+.fs-home .path h3 {
+  margin-top: 14px;
+}
+
+.fs-home .path p {
+  margin: 0 0 16px;
+  color: var(--vp-c-text-2);
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+
+.fs-home .path-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.fs-home .verify {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
+  margin-top: clamp(30px, 5vw, 48px);
+}
+
+.fs-home .verify p {
+  color: var(--vp-c-text-2);
+  line-height: 1.6;
+  max-width: 52ch;
+}
+
+.fs-home .term.small .term-body {
+  min-height: 0;
+  font-size: 0.82rem;
+  line-height: 1.9;
+}
+
+.fs-home .term-body .ok {
+  color: var(--good);
+}
+
+@media (max-width: 860px) {
+  .fs-home .hero-grid,
+  .fs-home .chain-grid,
+  .fs-home .detail,
+  .fs-home .verify {
+    grid-template-columns: 1fr;
+  }
+  .fs-home .term-body {
+    min-height: 200px;
+  }
+  .fs-home .term.small .term-body {
+    min-height: 0;
+  }
+}
