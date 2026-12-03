@@ -56,7 +56,7 @@ The guides follow the path a service actually takes:
 8. [Recipes](/recipes) shows complete, copyable setups.
 9. [Cancellation and time](/cancellation-and-time) explains the hard part.
 10. [Testing](/testing) and [Troubleshooting](/troubleshooting) keep you out of trouble.
-11. [Implementation status](/parity) and [Roadmap](/roadmap) close the loop.
+11. [Parity](/parity) and [Roadmap](/roadmap) close the loop.
 
 Pick the path that matches your week. The [reading paths](/reading-paths) page spells
 out three of them.

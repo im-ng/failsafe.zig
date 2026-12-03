@@ -158,6 +158,51 @@ const outcome = result.await(); // or result.cancel()
 `cancel()` writes `ExecutionCanceled` and asks the running task to stop. See
 [Cancellation and time](/cancellation-and-time).
 
+## Configuring policies from JSON
+
+Builders are one way to configure policies. `failsafe.config.load` reads a chain
+from JSON, so the same binary can run different settings per environment. Array
+order is outermost first, so here `retry` wraps `bulkhead`, which wraps the
+fallback. Durations take milliseconds (`*_ms`) or nanoseconds (`*_ns`).
+
+```zig [src/main.zig]
+const policies_json =
+    \\[
+    \\  {"type": "retry", "max_retries": 3, "delay_ms": 1, "max_delay_ms": 2},
+    \\  {"type": "bulkhead", "max_concurrency": 4, "max_wait_ms": 100},
+    \\  {"type": "fallback", "value": 0}
+    \\]
+;
+
+const env = failsafe.config.environMapSource(init.environ_map);
+var loaded = try failsafe.config.load(i32, allocator, clock.clock(), policies_json, env);
+defer loaded.deinit();
+
+const policies = loaded.policies;
+var executor = failsafe.Executor(i32).init(runtime, policies);
+defer executor.deinit();
+```
+
+Supported types are `retry`, `fallback`, `timeout`, `circuitbreaker`,
+`bulkhead`, `ratelimiter` and `hedge`. Error codes are referenced by name, for
+example `"abort_on_errors": ["TimeoutExceeded"]`; the known names are listed by
+`failsafe.config.codeFromName`.
+
+`FAILSAFE_<TYPE>_<FIELD>` environment variables override single fields on the
+first spec of each type, so operations can tune a deployment without touching
+the JSON:
+
+```console
+FAILSAFE_RETRY_MAX_RETRIES=1 ./main
+FAILSAFE_BULKHEAD_MAX_CONCURRENCY=2 ./main
+```
+
+Listeners, delay functions, budgets, and custom error codes cannot be expressed
+in JSON; attach them with builders after loading. The runnable version of this
+snippet is `zig build example-config`, which reads its chain from
+`examples/policies.json`; pass a path to load your own, e.g.
+`zig build example-config -- policies.json`.
+
 ## Common mistakes
 
 - Forgetting `defer retry.deinit(allocator)`. The policy leaks.

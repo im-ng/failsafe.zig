@@ -60,6 +60,9 @@ pub const ExecutionResult = executor.ExecutionResult;
 /// Atomic retry and hedge accounting shared across attempts.
 pub const budget = @import("src/budget.zig");
 
+/// Policy chains loaded from JSON with `FAILSAFE_*` environment overrides.
+pub const config = @import("src/config.zig");
+
 /// Retry policy: backoff, jitter, abort conditions, and duration limits.
 pub const retrypolicy = @import("src/retrypolicy.zig");
 /// Fallback policy: static results, static errors, or fallback functions.

@@ -68,4 +68,19 @@ pub fn build(b: *std.Build) void {
     const run_http_server_example = b.addRunArtifact(http_server_example);
     const http_server_step = b.step("example-http-server", "Run the offline HTTP retry example");
     http_server_step.dependOn(&run_http_server_example.step);
+
+    const config_example = b.addExecutable(.{
+        .name = "failsafe_config_example",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("examples/config.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{.{ .name = "failsafe", .module = mod }},
+        }),
+    });
+    const run_config_example = b.addRunArtifact(config_example);
+    // Forward `zig build example-config -- [args]` so a JSON path can be passed.
+    run_config_example.addPassthruArgs();
+    const config_example_step = b.step("example-config", "Run the JSON config example");
+    config_example_step.dependOn(&run_config_example.step);
 }

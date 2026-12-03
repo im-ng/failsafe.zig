@@ -9,6 +9,7 @@ zig build docs-examples  # type-check every documentation snippet
 zig build example        # composition example
 zig build example-http   # HTTP retry example (needs network)
 zig build example-http-server  # local offline HTTP retry example
+zig build example-config      # JSON config example
 
 bun install              # once, for the documentation site
 bun run docs:dev         # VitePress guides in docs/
@@ -37,6 +38,7 @@ from the repository name automatically, so Pages builds need no extra configurat
 | Adaptive limiter   | `src/adaptivelimiter.zig`                                                                                         | RTT-based limit, queueing, permits, levels                             |
 | Priority           | `src/priority.zig`                                                                                                | level bands, trackers, calibration                                     |
 | HTTP               | `src/failsafehttp.zig`                                                                                            | `std.http.Client` adapter with retry and `Retry-After`                 |
+| Config             | `src/config.zig`                                                                                                  | JSON policy chains with `FAILSAFE_*` env overrides                     |
 
 gRPC adapters are not implemented.
 
@@ -74,6 +76,35 @@ pub fn main(init: std.process.Init) !void {
 A user function can take `*Execution(T)` as its first or last parameter. `getAsync`
 and `runAsync` return an `ExecutionResult(T)` with `await()`, `cancel()`, and
 `isDone()`.
+
+## Configuring policies from JSON
+
+`failsafe.config.load` builds a chain from a JSON document, with
+`FAILSAFE_<TYPE>_<FIELD>` environment variables overriding single fields:
+
+```zig
+const env = failsafe.config.environMapSource(init.environ_map);
+var loaded = try failsafe.config.load(i32, allocator, clock.clock(), policies_json, env);
+defer loaded.deinit();
+var executor = failsafe.Executor(i32).init(runtime, loaded.policies);
+```
+
+```json
+[
+  { "type": "retry", "max_retries": 3, "delay_ms": 50, "max_delay_ms": 500 },
+  { "type": "bulkhead", "max_concurrency": 4, "max_wait_ms": 100 },
+  { "type": "fallback", "value": 0 }
+]
+```
+
+Array order is outermost first. Supported types: `retry`, `fallback`,
+`timeout`, `circuitbreaker`, `bulkhead`, `ratelimiter`, `hedge`. Durations are
+milliseconds (`*_ms`) or nanoseconds (`*_ns`); error codes are referenced by
+name (`TimeoutExceeded`, `RetriesExceeded`, `CircuitBreakerOpen`, ...).
+Listeners, delay functions, budgets, and custom error codes stay in code —
+attach them with builders after loading. Run `zig build example-config` for a
+working example; it reads its chain from `examples/policies.json` and accepts a
+custom path after `--`.
 
 ## Design decisions
 

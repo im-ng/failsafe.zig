@@ -32,7 +32,7 @@ html.dark .fs-home {
 }
 
 .fs-home .eyebrow {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -52,6 +52,7 @@ html.dark .fs-home {
 .fs-home h1,
 .fs-home h2,
 .fs-home h3 {
+  font-family: "Bricolage Grotesque", "IBM Plex Sans", sans-serif;
   line-height: 1.05;
   letter-spacing: -0.025em;
   font-weight: 700;
@@ -74,7 +75,7 @@ html.dark .fs-home {
 }
 
 .fs-home code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;
 }
 
@@ -117,7 +118,7 @@ html.dark .fs-home {
   padding: 0.78em 1.25em;
   border-radius: 999px;
   border: 1.5px solid var(--vp-c-divider);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 600;
   font-size: 0.92rem;
   color: var(--vp-c-text-1);
@@ -147,7 +148,7 @@ html.dark .fs-home {
 }
 
 .fs-home .band-tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   color: var(--good);
@@ -166,7 +167,7 @@ html.dark .fs-home {
   top: -14px;
   right: 12px;
   z-index: 2;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.74rem;
   color: var(--accent);
   background: var(--vp-c-bg);
@@ -204,14 +205,14 @@ html.dark .fs-home {
 
 .fs-home .term-title {
   margin-left: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.72rem;
   color: #9a917e;
 }
 
 .fs-home .term-status {
   margin-left: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.68rem;
   border-radius: 999px;
   padding: 2px 7px;
@@ -234,7 +235,7 @@ html.dark .fs-home {
   padding: 18px 18px 24px;
   min-height: 280px;
   color: var(--term-fg);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.84rem;
   line-height: 1.8;
   white-space: pre-wrap;
@@ -276,7 +277,7 @@ html.dark .fs-home {
 }
 
 .fs-home .lane-title {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.76rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -306,7 +307,7 @@ html.dark .fs-home {
 }
 
 .fs-home .step .num {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
   width: 26px;
   height: 26px;
@@ -371,7 +372,7 @@ html.dark .fs-home {
   padding: 10px 16px;
   border-bottom: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.76rem;
 }
 
@@ -392,7 +393,7 @@ html.dark .fs-home {
   margin: 0;
   padding: 16px 18px;
   overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.86rem;
   line-height: 1.7;
 }
@@ -469,7 +470,7 @@ html.dark .fs-home {
 }
 
 .fs-home .path-meta {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
   color: var(--accent);
 }

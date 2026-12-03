@@ -18,7 +18,7 @@ Written as nesting, `With(fallback, retry, breaker)` runs
 The library covers retry, fallback, timeout, circuit breaker, bulkhead, rate limiter,
 budget, hedge, cache, adaptive control, priority, and an HTTP adapter on
 `std.http.Client`. It also has a sync and async execution kernel. See
-[Implementation status](/parity) for the full list.
+[Parity](/parity) for the full list.
 
 ## How did we implement it?
 
