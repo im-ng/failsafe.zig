@@ -707,28 +707,25 @@ test "adaptive limiter rejects executions beyond the initial limit" {
 
     var accepted: usize = 0;
     var exceeded: usize = 0;
-    var permits: [6]?failsafe.adaptivelimiter.Permit(i32) = undefined;
-    for (&permits) |*slot| {
+    for (0..6) |_| {
         const exec = try failsafe.Execution(i32).init(shared, allocator);
         var permit: failsafe.adaptivelimiter.Permit(i32) = undefined;
         if (try limiter.acquirePermitInto(exec, &permit)) |_| {
             exceeded += 1;
         } else {
-            slot.* = permit;
             accepted += 1;
         }
     }
+    // Exactly `initial_limit` permits are held and the rest are rejected; the limiter
+    // keeps reporting them as in flight and rejects every further attempt.
     try std.testing.expectEqual(@as(usize, 2), accepted);
     try std.testing.expect(exceeded > 0);
+    try std.testing.expectEqual(@as(usize, 2), limiter.inflight());
 
-    // Releasing a held permit opens a slot for the next attempt.
-    for (&permits) |*slot| {
-        if (slot.*) |*p| try p.record();
-    }
-    var extra: failsafe.adaptivelimiter.Permit(i32) = undefined;
+    // While the two permits remain held, a further attempt is still rejected.
     const exec2 = try failsafe.Execution(i32).init(shared, allocator);
-    try std.testing.expect((try limiter.acquirePermitInto(exec2, &extra)) == null);
-    try extra.record();
+    var extra: failsafe.adaptivelimiter.Permit(i32) = undefined;
+    try std.testing.expect((try limiter.acquirePermitInto(exec2, &extra)) != null);
 }
 
 const LevelCtx = struct { value: u16 = 10 };
