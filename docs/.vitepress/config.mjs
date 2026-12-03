@@ -1,8 +1,13 @@
 import { defineConfig } from "vitepress";
 import { withMermaid } from "vitepress-plugin-mermaid";
 
-// Set DOCS_BASE=/failsafe-zig/ when hosting under a subpath.
-const base = process.env.DOCS_BASE || "/";
+// Set DOCS_BASE=/failsafe-zig/ when hosting under a subpath. GitHub and Gitea Pages
+// serve project sites under /<repo>/, so when DOCS_BASE is unset in CI the base is
+// derived from GITHUB_REPOSITORY; plain local builds stay at "/".
+const repoBase = process.env.GITHUB_REPOSITORY
+  ? `/${process.env.GITHUB_REPOSITORY.split("/")[1]}/`
+  : null;
+const base = process.env.DOCS_BASE || repoBase || "/";
 
 export default withMermaid(
   defineConfig({

@@ -15,9 +15,9 @@ bun run docs:dev         # VitePress guides in docs/
 ```
 
 Start with [Introduction](docs/introduction.md). It explains the problem, the core
-model, and what the library is not. When hosting under a subpath, set `DOCS_BASE`, for
-example
-`DOCS_BASE=/failsafe-zig/ bun run docs:build`.
+model, and what the library is not. When hosting under a subpath, set `DOCS_BASE`, 
+for example `DOCS_BASE=/failsafe-zig/ bun run docs:build`. CI derives the subpath 
+from the repository name automatically, so Pages builds need no extra configuration.
 
 ## What is implemented
 
