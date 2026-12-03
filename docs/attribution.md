@@ -1,9 +1,7 @@
 # Attribution
 
-The API design and resilience algorithms in this library were informed by
-`failsafe-go`, available at https://github.com/failsafe-go/failsafe-go and mirrored at
-https://gitea.pi/ng/failsafe-go.
+This project borrowed the failsafe mechanism and idea from this project 
+[failsafe-go](https://github.com/failsafe-go/failsafe-go) under MIT license. 
 
-The repository keeps a provenance record in `UPSTREAM.md`. The original MIT notice is
-preserved in `LICENSE`. No source from that project is vendored here. The Zig code is
-an implementation of the same ideas, written for Zig 0.17.
+No source from that project is vendored here. The Zig code is
+an implementation of the same ideas, written for Zig 0.17 and above.

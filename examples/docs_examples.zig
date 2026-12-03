@@ -310,6 +310,27 @@ fn prioritySnippet(allocator: std.mem.Allocator, io: std.Io) anyerror!void {
     prioritizer.calibrate();
 }
 
+fn configRecipe(allocator: std.mem.Allocator, runtime: failsafe.Runtime, clock: failsafe.Clock, environ_map: *std.process.Environ.Map) anyerror!void {
+    const policies_json =
+        \\[
+        \\  {"type": "retry", "max_retries": 3, "delay_ms": 1, "max_delay_ms": 2},
+        \\  {"type": "bulkhead", "max_concurrency": 4, "max_wait_ms": 100},
+        \\  {"type": "fallback", "value": 0}
+        \\]
+    ;
+    const env = failsafe.config.environMapSource(environ_map);
+    var loaded = try failsafe.config.load(i32, allocator, clock, policies_json, env);
+    defer loaded.deinit();
+
+    const policies = loaded.policies;
+    var executor = failsafe.Executor(i32).init(runtime, policies);
+    defer executor.deinit();
+
+    var ctx = CallCtx{};
+    const outcome = try executor.get(flaky, .{&ctx});
+    _ = outcome;
+}
+
 pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     const io = init.io;
@@ -331,6 +352,7 @@ pub fn main(init: std.process.Init) !void {
     try adaptiveThrottlerSnippet(allocator, clock.clock());
     try adaptiveLimiterSnippet(allocator, clock.clock());
     try prioritySnippet(allocator, io);
+    try configRecipe(allocator, runtime, clock.clock(), init.environ_map);
     try walkthroughRetryFallback(allocator, runtime);
     try walkthroughBreaker(allocator, runtime);
     try breakerClassification(allocator, clock.clock());

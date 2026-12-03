@@ -11,10 +11,13 @@ const base = process.env.DOCS_BASE || repoBase || "/";
 
 export default withMermaid(
   defineConfig({
-    title: "failsafe.zig",
+    title: "failsafe.",
     description: "Resilience patterns for Zig 0.17.0",
     base,
-    head: [["link", { rel: "icon", href: `${base}favicon.ico` }]],
+    head: [
+      ["link", { rel: "icon", href: `${base}favicon.ico` }],
+      ["link", { rel: "stylesheet", href: `${base}fonts/fonts.css` }],
+    ],
     markdown: {
       // Catppuccin Latte (light) and Mocha (dark). Token colors switch via
       // VitePress's --shiki-dark rule; backgrounds switch in theme/shiki.css.
@@ -27,7 +30,6 @@ export default withMermaid(
         { text: "Overview", link: "/overview" },
         { text: "Getting Started", link: "/started" },
         { text: "Recipes", link: "/recipes" },
-        { text: "Implementation status", link: "/parity" },
       ],
       sidebar: [
         { text: "Home", link: "/" },
@@ -53,14 +55,14 @@ export default withMermaid(
         {
           text: "Reference",
           items: [
-            { text: "Implementation status", link: "/parity" },
+            { text: "Parity", link: "/parity" },
             { text: "Roadmap", link: "/roadmap" },
             { text: "Attribution", link: "/attribution" },
           ],
         },
       ],
       socialLinks: [
-        { icon: "github", link: "https://gitea.pi/ng/failsafe-zig" },
+        { icon: "github", link: "https://github.com/im-ng/failsafe.zig" },
       ],
     },
   }),

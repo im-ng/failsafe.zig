@@ -1,0 +1,17 @@
+[
+  {
+    "type": "retry",
+    "max_retries": 3,
+    "delay_ms": 50,
+    "max_delay_ms": 500
+  },
+  {
+    "type": "bulkhead",
+    "max_concurrency": 4,
+    "max_wait_ms": 100
+  },
+  {
+    "type": "fallback",
+    "value": 0
+  }
+]

@@ -1,0 +1,72 @@
+/* Site footer. Uses VitePress theme variables so light and dark mode match the
+   rest of the site; only the accent dot and hover color are local. */
+.site-foot {
+  --foot-accent: #d9791f;
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  padding-block: 26px;
+  margin-top: 48px;
+}
+
+html.dark .site-foot {
+  --foot-accent: #eaa647;
+}
+
+.site-foot .container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.site-foot .foot-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  flex-wrap: wrap;
+}
+
+.site-foot .foot-brand {
+  font-family: "Bricolage Grotesque", "IBM Plex Sans", sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  color: var(--vp-c-text-1);
+}
+
+.site-foot .dot {
+  color: var(--foot-accent);
+}
+
+.site-foot .foot-meta {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--vp-c-text-2);
+}
+
+.site-foot .foot-links {
+  display: inline-flex;
+  gap: 18px;
+}
+
+.site-foot .foot-links a {
+  font-size: 0.86rem;
+  color: var(--vp-c-text-2);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.site-foot .foot-links a:hover {
+  color: var(--vp-c-text-1);
+  border-color: var(--foot-accent);
+}
+
+@media (max-width: 640px) {
+  .site-foot .foot-grid {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

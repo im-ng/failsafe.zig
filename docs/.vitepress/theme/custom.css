@@ -1,0 +1,51 @@
+/* Site-chrome tweaks shared by every page, following the zero-docs theme:
+   the navbar shows the "failsafe." wordmark with a colored trailing dot. */
+
+/* Self-hosted fonts (docs/public/fonts/fonts.css): IBM Plex Sans for body,
+   JetBrains Mono for code and meta text, Bricolage Grotesque for headings. */
+:root {
+  --vp-font-family-base: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --vp-font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Headings use the display face to match the frontpage. */
+.vp-doc h1, .vp-doc h2, .vp-doc h3,
+.VPDoc h1, .VPDoc h2, .VPDoc h3,
+.VPNavBarTitle .title,
+.VPSidebarItem .text {
+  font-family: "Bricolage Grotesque", var(--vp-font-family-base);
+}
+
+/* Align the navbar wordmark with the footer wordmark. */
+.VPNavBarTitle .title {
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+/* Color the trailing dot of the wordmark. */
+.VPNavBarTitle .title .nav-dot {
+  color: #d9791f;
+}
+
+html.dark .VPNavBarTitle .title .nav-dot {
+  color: #eaa647;
+}
+
+/* Blink the brand dot, but only on the index page (.is-home is toggled by
+   the theme when route.path equals the site base). */
+@keyframes fs-dot-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+html.is-home .VPNavBarTitle .title .nav-dot,
+html.is-home .site-foot .foot-brand .dot {
+  animation: fs-dot-blink 1.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-home .VPNavBarTitle .title .nav-dot,
+  html.is-home .site-foot .foot-brand .dot {
+    animation: none;
+  }
+}

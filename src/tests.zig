@@ -1228,3 +1228,149 @@ test "allocation failures surface as error.OutOfMemory, never a panic or leak" {
         std.Io.Threaded.global_single_threaded.io(),
     });
 }
+
+// ---------------------------------------------------------------- config
+
+const TestEnv = std.StringHashMap([]const u8);
+
+fn mapEnv(map: *TestEnv) failsafe.config.EnvSource {
+    return failsafe.config.mapEnvSource(map);
+}
+
+test "config builds a retry policy from json" {
+    var clock = failsafe.ManualClock{};
+    const allocator = std.testing.allocator;
+    const runtime = manualRuntime(&clock, 1);
+    const json =
+        \\[
+        \\  {"type": "retry", "max_retries": 1, "delay_ms": 10}
+        \\]
+    ;
+    var loaded = try failsafe.config.load(i32, allocator, clock.clock(), json, null);
+    defer loaded.deinit();
+    var executor = failsafe.Executor(i32).init(runtime, loaded.policies);
+    const outcome = try executor.get(struct {
+        fn fn_() failsafe.Outcome(i32) {
+            return .{ .fail = .{ .code = error.Boom } };
+        }
+    }.fn_, .{});
+    // One retry is configured, so the chain ends with RetriesExceeded.
+    try expectFailure(outcome, retry.ErrRetriesExceeded);
+}
+
+test "config applies environment overrides" {
+    var clock = failsafe.ManualClock{};
+    const allocator = std.testing.allocator;
+    const runtime = manualRuntime(&clock, 1);
+    var env_map = TestEnv.init(allocator);
+    defer env_map.deinit();
+    try env_map.put("FAILSAFE_RETRY_RETURN_LAST_FAILURE", "true");
+    const json =
+        \\[
+        \\  {"type": "retry", "max_retries": 5}
+        \\]
+    ;
+    var loaded = try failsafe.config.load(i32, allocator, clock.clock(), json, mapEnv(&env_map));
+    defer loaded.deinit();
+    var executor = failsafe.Executor(i32).init(runtime, loaded.policies);
+    const outcome = try executor.get(struct {
+        fn fn_() failsafe.Outcome(i32) {
+            return .{ .fail = .{ .code = error.Boom } };
+        }
+    }.fn_, .{});
+    // The override returns the last failure instead of RetriesExceeded.
+    try expectFailure(outcome, error.Boom);
+}
+
+test "config builds a fallback with an error code" {
+    var clock = failsafe.ManualClock{};
+    const allocator = std.testing.allocator;
+    const runtime = manualRuntime(&clock, 1);
+    const json =
+        \\[{"type": "fallback", "error_code": "BudgetExceeded"}]
+    ;
+    var loaded = try failsafe.config.load(i32, allocator, clock.clock(), json, null);
+    defer loaded.deinit();
+    var executor = failsafe.Executor(i32).init(runtime, loaded.policies);
+    const outcome = try executor.get(struct {
+        fn fn_() failsafe.Outcome(i32) {
+            return .{ .fail = .{ .code = error.Boom } };
+        }
+    }.fn_, .{});
+    // The fallback replaces the failure with the configured code.
+    try expectFailure(outcome, failsafe.budget.ErrExceeded);
+}
+
+test "config builds a fallback with a value" {
+    var clock = failsafe.ManualClock{};
+    const allocator = std.testing.allocator;
+    const runtime = manualRuntime(&clock, 1);
+    const json =
+        \\[{"type": "fallback", "value": 42}]
+    ;
+    var loaded = try failsafe.config.load(i32, allocator, clock.clock(), json, null);
+    defer loaded.deinit();
+    var executor = failsafe.Executor(i32).init(runtime, loaded.policies);
+    const outcome = try executor.get(struct {
+        fn fn_() failsafe.Outcome(i32) {
+            return .{ .fail = .{ .code = error.Boom } };
+        }
+    }.fn_, .{});
+    // The fallback replaces the failure with the configured value.
+    try std.testing.expectEqual(@as(i32, 42), outcome.ok);
+}
+
+test "config builds a timeout policy from json" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var clock = failsafe.RealClock{ .io = io };
+    const json =
+        \\[{"type": "timeout", "time_limit_ms": 5000}]
+    ;
+    var loaded = try failsafe.config.load(i32, allocator, clock.clock(), json, null);
+    defer loaded.deinit();
+    const runtime = failsafe.Runtime.init(io, allocator, clock.clock(), 1);
+    var executor = failsafe.Executor(i32).init(runtime, loaded.policies);
+    const outcome = try executor.get(struct {
+        fn fn_() failsafe.Outcome(i32) {
+            return .{ .ok = 7 };
+        }
+    }.fn_, .{});
+    try std.testing.expectEqual(@as(i32, 7), outcome.ok);
+}
+
+test "config builds a core policy chain from json" {
+    const allocator = std.testing.allocator;
+    var threaded = std.Io.Threaded.init(allocator, .{});
+    defer threaded.deinit();
+    const io = threaded.io();
+    var clock = failsafe.RealClock{ .io = io };
+    const json =
+        \\[
+        \\  {"type": "bulkhead", "max_concurrency": 2},
+        \\  {"type": "ratelimiter", "mode": "smooth", "max_executions": 10, "period_ms": 1000},
+        \\  {"type": "circuitbreaker", "failure_rate": 0.5, "failure_rate_execution_threshold": 5, "failure_rate_period_ms": 60000, "delay_ms": 1000},
+        \\  {"type": "hedge", "max_hedges": 1, "delay_ms": 1000000000},
+        \\  {"type": "fallback", "value": 7}
+        \\]
+    ;
+    var loaded = try failsafe.config.load(i32, allocator, clock.clock(), json, null);
+    defer loaded.deinit();
+    const runtime = failsafe.Runtime.init(io, allocator, clock.clock(), 1);
+    var executor = failsafe.Executor(i32).init(runtime, loaded.policies);
+    const outcome = try executor.get(struct {
+        fn fn_() failsafe.Outcome(i32) {
+            return .{ .ok = 1 };
+        }
+    }.fn_, .{});
+    // A succeeding call passes through every policy untouched.
+    try std.testing.expectEqual(@as(i32, 1), outcome.ok);
+}
+
+test "config rejects unknown policy types" {
+    var clock = failsafe.ManualClock{};
+    const allocator = std.testing.allocator;
+    try std.testing.expectError(error.UnknownPolicyType, failsafe.config.load(i32, allocator, clock.clock(), "[{\"type\": \"nope\"}]", null));
+}
