@@ -63,9 +63,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
+    needs: verify
     runs-on: ubuntu-latest
-    name: verify
+    name: Deploy
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
