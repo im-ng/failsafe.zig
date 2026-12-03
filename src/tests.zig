@@ -684,37 +684,51 @@ test "adaptive limiter raises the limit on stable samples" {
 }
 
 test "adaptive limiter rejects executions beyond the initial limit" {
-    const allocator = std.testing.allocator;
-    var threaded = std.Io.Threaded.init(allocator, .{});
-    defer threaded.deinit();
-    const io = threaded.io();
-    var clock = failsafe.RealClock{ .io = io };
-    const runtime = failsafe.Runtime.init(io, allocator, clock.clock(), 1);
-    const policy = try failsafe.adaptivelimiter.Builder(i32).init(allocator, clock.clock())
-        .withLimits(2, 2, 2)
-        .build();
-    defer policy.deinit(allocator);
-    const policies = [_]failsafe.Policy(i32){policy};
-    var executor = failsafe.Executor(i32).init(runtime, &policies);
+    var clock = failsafe.ManualClock{};
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var runtime = manualRuntime(&clock, 1);
 
-    var contexts: [6]SleepCtx = undefined;
-    var results: [6]failsafe.ExecutionResult(i32) = undefined;
-    for (&results, &contexts) |*result, *ctx| {
-        ctx.* = .{ .sleep_ns = 200 * std.time.ns_per_ms, .io = io };
-        result.* = try executor.getAsync(sleepy, .{ctx});
+    // Drive the limiter directly through the same acquisition path the executor uses.
+    // With a fixed limit and no queueing (max_wait defaults to 0) only `initial_limit`
+    // permits may be held at once and further attempts are rejected immediately, so this
+    // is deterministic and does not depend on thread scheduling or real time.
+    var limiter = try failsafe.adaptivelimiter.Builder(i32).init(allocator, clock.clock())
+        .withLimits(2, 2, 2)
+        .buildLimiter();
+    defer {
+        limiter.deinit();
+        allocator.destroy(limiter);
     }
+
+    const shared = try allocator.create(failsafe.execution.Shared(i32));
+    shared.* = .{ .runtime = &runtime, .allocator = allocator, .start = clock.now_ns };
+
     var accepted: usize = 0;
     var exceeded: usize = 0;
-    for (&results) |*result| {
-        switch (result.await()) {
-            .ok => accepted += 1,
-            .fail => |f| if (f.is(failsafe.adaptivelimiter.ErrExceeded)) {
-                exceeded += 1;
-            },
+    var permits: [6]?failsafe.adaptivelimiter.Permit(i32) = undefined;
+    for (&permits) |*slot| {
+        const exec = try failsafe.Execution(i32).init(shared, allocator);
+        var permit: failsafe.adaptivelimiter.Permit(i32) = undefined;
+        if (try limiter.acquirePermitInto(exec, &permit)) |_| {
+            exceeded += 1;
+        } else {
+            slot.* = permit;
+            accepted += 1;
         }
     }
     try std.testing.expectEqual(@as(usize, 2), accepted);
     try std.testing.expect(exceeded > 0);
+
+    // Releasing a held permit opens a slot for the next attempt.
+    for (&permits) |*slot| {
+        if (slot.*) |*p| try p.record();
+    }
+    var extra: failsafe.adaptivelimiter.Permit(i32) = undefined;
+    const exec2 = try failsafe.Execution(i32).init(shared, allocator);
+    try std.testing.expect((try limiter.acquirePermitInto(exec2, &extra)) == null);
+    try extra.record();
 }
 
 const LevelCtx = struct { value: u16 = 10 };
