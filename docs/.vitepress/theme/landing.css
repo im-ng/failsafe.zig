@@ -386,9 +386,9 @@ html.dark .fs-home {
 }
 
 /* Code preview. The Shiki <pre> carries both Catppuccin themes inline (Latte
-   colors by default, --shiki-dark variables for dark mode). VitePress's global
-   `.dark .shiki span` rule switches token colors; shiki.css switches the
-   background. These rules only handle spacing and scroll. */
+   colors by default, --shiki-dark variables for dark mode). VitePress's
+   built-in rules switch token colors and the block background in both themes.
+   These rules only handle spacing and scroll. */
 .fs-home .code-preview pre {
   margin: 0;
   padding: 16px 18px;

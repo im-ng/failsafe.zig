@@ -83,4 +83,31 @@ pub fn build(b: *std.Build) void {
     run_config_example.addPassthruArgs();
     const config_example_step = b.step("example-config", "Run the JSON config example");
     config_example_step.dependOn(&run_config_example.step);
+
+    // One runnable example per recipe in docs/recipes.md. The helper exists so
+    // eight near-identical wiring blocks do not repeat the existing style.
+    const recipes = [_]struct { step: []const u8, src: []const u8 }{
+        .{ .step = "example-retry-backoff", .src = "examples/retry_backoff.zig" },
+        .{ .step = "example-retry-fallback", .src = "examples/retry_fallback.zig" },
+        .{ .step = "example-timeout", .src = "examples/timeout.zig" },
+        .{ .step = "example-breaker-bulkhead", .src = "examples/breaker_bulkhead.zig" },
+        .{ .step = "example-cache-retry", .src = "examples/cache_retry.zig" },
+        .{ .step = "example-http-retry", .src = "examples/http_retry.zig" },
+        .{ .step = "example-hedge", .src = "examples/hedge.zig" },
+        .{ .step = "example-async", .src = "examples/async.zig" },
+    };
+    for (recipes) |recipe| {
+        const exe = b.addExecutable(.{
+            .name = recipe.step,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path(recipe.src),
+                .target = target,
+                .optimize = optimize,
+                .imports = &.{.{ .name = "failsafe", .module = mod }},
+            }),
+        });
+        const run = b.addRunArtifact(exe);
+        const step = b.step(recipe.step, "Run the recipe example");
+        step.dependOn(&run.step);
+    }
 }

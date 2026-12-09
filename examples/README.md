@@ -10,7 +10,18 @@ From the repository root:
 zig build example              # composition example
 zig build example-http         # HTTP retry example
 zig build example-http-server  # offline HTTP retry against a local server
+zig build example-config       # JSON config example
 zig build docs-examples        # compile-check every Zig snippet in the guides
+
+# One runnable example per recipe in docs/recipes.md:
+zig build example-retry-backoff     # retry with backoff and jitter
+zig build example-retry-fallback    # fallback answers after retries fail
+zig build example-timeout           # deadline cancels a slow call
+zig build example-breaker-bulkhead  # breaker trips, bulkhead caps concurrency
+zig build example-cache-retry       # cache hit skips the retry chain
+zig build example-http-retry        # offline HTTP retry with Retry-After
+zig build example-hedge             # hedge wins before the slow attempt
+zig build example-async             # eight overlapping async calls
 ```
 
 If you want a direct compiler invocation, declare the module explicitly:

@@ -58,9 +58,13 @@ pub fn Loaded(comptime T: type) type {
 
         /// Frees the policy slice, every policy, and referenced error-code slices.
         pub fn deinit(self: *Loaded(T)) void {
-            for (self.policies) |p| p.deinit(self.allocator);
+            for (self.policies) |p| {
+                p.deinit(self.allocator);
+            }
             self.allocator.free(self.policies);
-            for (self.code_slices.items) |slice| self.allocator.free(slice);
+            for (self.code_slices.items) |slice| {
+                self.allocator.free(slice);
+            }
             self.code_slices.deinit(self.allocator);
         }
     };

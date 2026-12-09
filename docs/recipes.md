@@ -1,8 +1,10 @@
 # Recipes
 
 These are excerpts from `examples/docs_examples.zig`, which is compiled by
-`zig build docs-examples`. Each recipe is a complete function in that file. Read the
-[Policies](/policies) page when you want to change a number.
+`zig build docs-examples`. Each recipe is a complete function in that file. Each
+recipe also has a standalone runnable example; the Run it line under the heading
+shows the build step. Read the [Policies](/policies) page when you want to change
+a number.
 
 Put this runtime setup at the start of each recipe function:
 
@@ -22,6 +24,8 @@ defined in the same example file. They are not library types.
 ## Retry with backoff
 
 **Use when.** A call fails transiently and a short delay helps.
+
+Run it: `zig build example-retry-backoff`.
 
 ```zig
 const retry = try failsafe.retrypolicy.Builder(i32).init(allocator)
@@ -44,6 +48,8 @@ original error instead.
 
 **Use when.** Retries may fail and a safe default exists.
 
+Run it: `zig build example-retry-fallback`.
+
 ```zig
 const retry = try failsafe.retrypolicy.Builder(i32).init(allocator)
     .withMaxRetries(2)
@@ -51,9 +57,9 @@ const retry = try failsafe.retrypolicy.Builder(i32).init(allocator)
 defer retry.deinit(allocator);
 
 var fb_ctx = FallbackCtx{};
-const fallback_policy = try failsafe.fallback.Builder(i32)
-    .initWithFunc(allocator, &fb_ctx, FallbackCtx.fallback)
-    .build();
+const fallback_builder = try failsafe.fallback.Builder(i32)
+    .initWithFunc(allocator, &fb_ctx, FallbackCtx.fallback);
+const fallback_policy = try fallback_builder.build();
 defer fallback_policy.deinit(allocator);
 
 // Fallback is outermost. It sees the final result after all retries.
@@ -68,6 +74,8 @@ what we want. The first policy in the list is the outermost one.
 ## Timeout around a slow call
 
 **Use when.** A call must give up after a deadline.
+
+Run it: `zig build example-timeout`.
 
 ```zig
 const timeout_policy = try failsafe.timeout.Builder(i32).init(allocator, 200 * std.time.ns_per_ms).build();
@@ -84,6 +92,8 @@ its work. Timeout cancels the execution; it cannot kill a thread.
 ## Breaker plus bulkhead
 
 **Use when.** A dependency is unhealthy and you also need to cap concurrency.
+
+Run it: `zig build example-breaker-bulkhead`.
 
 ```zig
 const breaker_policy = try failsafe.circuitbreaker.Builder(i32).init(allocator, clock.clock())
@@ -111,6 +121,8 @@ not reached and no permit is taken.
 **Use when.** Repeated calls with the same key should hit a cache, and misses should
 be retried.
 
+Run it: `zig build example-cache-retry`.
+
 ```zig
 var store = failsafe.cachepolicy.StringCache(i32).init(allocator);
 defer store.deinit();
@@ -132,13 +144,15 @@ var executor = failsafe.Executor(i32).init(runtime, &policies);
 
 **Use when.** An HTTP endpoint returns 429 or 5xx and tells us when to retry.
 
+Run it: `zig build example-http-retry`.
+
 ```zig
 var client = std.http.Client{ .allocator = allocator, .io = io };
 defer client.deinit();
 const uri = std.Uri.parse("https://example.com/api") catch unreachable;
 var ctx = failsafe.failsafehttp.FetchContext{ .client = &client, .uri = uri };
 
-const retry = failsafe.failsafehttp.retryBuilder(allocator, 100 * std.time.ns_per_ms).build();
+const retry = try failsafe.failsafehttp.retryBuilder(allocator, 100 * std.time.ns_per_ms).build();
 defer retry.deinit(allocator);
 
 const policies = [_]failsafe.Policy(failsafe.failsafehttp.HttpResult){retry};
@@ -154,6 +168,8 @@ Run the offline version with `zig build example-http-server`. It needs no networ
 ## Hedge a slow call
 
 **Use when.** Tail latency matters more than one extra request.
+
+Run it: `zig build example-hedge`.
 
 ```zig
 const hedge = try failsafe.hedgepolicy.Builder(i32).init(allocator, clock.clock())
@@ -174,10 +190,12 @@ attempt with the winner's result.
 
 **Use when.** Independent calls can overlap.
 
+Run it: `zig build example-async`.
+
 ```zig
 var results: [8]failsafe.ExecutionResult(i32) = undefined;
 for (&results) |*result| {
-    result.* = executor.getAsync(flaky, .{});
+    result.* = try executor.getAsync(flaky, .{});
 }
 for (&results) |*result| {
     const outcome = result.await();
