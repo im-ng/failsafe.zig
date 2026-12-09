@@ -19,8 +19,9 @@ export default withMermaid(
       ["link", { rel: "stylesheet", href: `${base}fonts/fonts.css` }],
     ],
     markdown: {
-      // Catppuccin Latte (light) and Mocha (dark). Token colors switch via
-      // VitePress's --shiki-dark rule; backgrounds switch in theme/shiki.css.
+      // Catppuccin Latte (light) and Mocha (dark). Token colors and block
+      // backgrounds switch through VitePress's built-in --shiki-light and
+      // --shiki-dark rules, matching the cronz docs site.
       theme: { light: "catppuccin-latte", dark: "catppuccin-mocha" },
     },
     themeConfig: {
