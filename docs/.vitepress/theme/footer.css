@@ -2,6 +2,11 @@
    rest of the site; only the accent dot and hover color are local. */
 .site-foot {
   --foot-accent: #d9791f;
+  /* VitePress pins the sidebar to the viewport bottom at z-index 60 and hides
+     its own footer on pages with a sidebar. Paint this footer above the fixed
+     sidebar so the two never overlap. The background is opaque by design. */
+  position: relative;
+  z-index: calc(var(--vp-z-index-sidebar) + 1);
   border-top: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
   padding-block: 26px;

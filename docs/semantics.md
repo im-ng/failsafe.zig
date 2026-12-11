@@ -20,12 +20,19 @@ The executor starts each call with this result, whether the user function return
 `.ok` or `.fail`:
 
 ```zig
-.{ .value = value, .failure = failure, .done = true, .success = true, .success_all = true }
+.{
+    .value = value,
+    .failure = failure,
+    .done = true,
+    .success = true,
+    .success_all = true,
+};
 ```
 
 The executor does not classify failures. A policy does. With an empty policy list,
-a failed user function still arrives at the top with `success_all = true`. Take care
-when you register `OnSuccess` without policies. Add a classifier policy if you want
+a failed user function still arrives at the top with `success_all = true`. 
+
+Take care when you register `OnSuccess` without policies. Add a classifier policy if you want
 failures to reach `OnFailure`.
 
 ## The two transitions

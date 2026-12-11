@@ -20,7 +20,7 @@ pub fn main(init: std.process.Init) !void {
 
     // With(fallback, retry).Get(fn) == Fallback(Retry(fn)):
     // the retry policy runs first, then the fallback recovers the final failure.
-    const retry_policy = failsafe.retrypolicy.Builder(i32).init(allocator)
+    const retry_policy = try failsafe.retrypolicy.Builder(i32).init(allocator)
         .withMaxRetries(2)
         .build();
     defer retry_policy.deinit(allocator);

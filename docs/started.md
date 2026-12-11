@@ -88,7 +88,9 @@ get instant delays.
 ## 4. Add a retry policy
 
 ```zig [src/main.zig]
-const retry = try failsafe.retrypolicy.Builder(i32).init(allocator)
+const retry = try failsafe.retrypolicy
+    .Builder(i32)
+    .init(allocator)
     .withMaxRetries(2)
     .withBackoff(std.time.ns_per_ms, 10 * std.time.ns_per_ms)
     .build();
@@ -103,6 +105,7 @@ second. The delay doubles until it reaches the cap.
 
 ```zig [src/main.zig]
 const policies = [_]failsafe.Policy(i32){retry};
+
 var executor = failsafe.Executor(i32).init(runtime, &policies);
 defer executor.deinit();
 
@@ -175,18 +178,21 @@ const policies_json =
 ;
 
 const env = failsafe.config.environMapSource(init.environ_map);
+
 var loaded = try failsafe.config.load(i32, allocator, clock.clock(), policies_json, env);
 defer loaded.deinit();
 
 const policies = loaded.policies;
+
 var executor = failsafe.Executor(i32).init(runtime, policies);
 defer executor.deinit();
 ```
 
 Supported types are `retry`, `fallback`, `timeout`, `circuitbreaker`,
-`bulkhead`, `ratelimiter` and `hedge`. Error codes are referenced by name, for
-example `"abort_on_errors": ["TimeoutExceeded"]`; the known names are listed by
-`failsafe.config.codeFromName`.
+`bulkhead`, `ratelimiter` and `hedge`. 
+
+Error codes are referenced by name, for example `"abort_on_errors": ["TimeoutExceeded"]`; 
+the known names are listed by `failsafe.config.codeFromName`.
 
 `FAILSAFE_<TYPE>_<FIELD>` environment variables override single fields on the
 first spec of each type, so operations can tune a deployment without touching
@@ -198,10 +204,11 @@ FAILSAFE_BULKHEAD_MAX_CONCURRENCY=2 ./main
 ```
 
 Listeners, delay functions, budgets, and custom error codes cannot be expressed
-in JSON; attach them with builders after loading. The runnable version of this
-snippet is `zig build example-config`, which reads its chain from
-`examples/policies.json`; pass a path to load your own, e.g.
-`zig build example-config -- policies.json`.
+in JSON; attach them with builders after loading. 
+
+The runnable version of this snippet is `cd examples && zig build 17-config`, 
+which reads its chain from `policies.json`; pass a path to load your own, e.g.
+`zig build 17-config -- policies.json`.
 
 ## Common mistakes
 

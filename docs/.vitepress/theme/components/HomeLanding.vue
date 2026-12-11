@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { withBase } from "vitepress/client";
 import { landingCodeHtml } from "./landingCode";
 
 const current = ref(0);
@@ -111,8 +112,8 @@ onUnmounted(() => clearInterval(timer));
             become values you can compose, test and explain.
           </p>
           <div class="cta">
-            <a class="btn btn-accent" href="/started">Get started <span>→</span></a>
-            <a class="btn" href="/introduction">Read the introduction</a>
+            <a class="btn btn-accent" :href="withBase('/started')">Get started <span>→</span></a>
+            <a class="btn" :href="withBase('/introduction')">Read the introduction</a>
           </div>
           <div class="band">
             <span class="band-tag">VERIFIED</span>
@@ -225,21 +226,21 @@ onUnmounted(() => clearInterval(timer));
       </p>
 
       <div class="paths">
-        <a class="path" href="/started">
+        <a class="path" :href="withBase('/started')">
           <span class="eyebrow">beginner</span>
           <h3>Write the first call</h3>
           <p>Build a runtime, add retry, run a flaky function and read the attempts.</p>
           <span class="path-meta">Getting started → Zig primer → Recipes</span>
         </a>
 
-        <a class="path" href="/architecture">
+        <a class="path" :href="withBase('/architecture')">
           <span class="eyebrow">intermediate</span>
           <h3>Understand the machine</h3>
           <p>Open the kernel, follow one chain and learn the exact result rules.</p>
           <span class="path-meta">Architecture → Semantics → Failure paths</span>
         </a>
 
-        <a class="path" href="/policies">
+        <a class="path" :href="withBase('/policies')">
           <span class="eyebrow">shipping</span>
           <h3>Choose the numbers</h3>
           <p>Pick thresholds, delays and limits, then copy a complete setup.</p>

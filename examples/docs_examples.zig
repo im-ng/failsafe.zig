@@ -310,6 +310,13 @@ fn prioritySnippet(allocator: std.mem.Allocator, io: std.Io) anyerror!void {
     prioritizer.calibrate();
 }
 
+fn rateLimiterSnippet(allocator: std.mem.Allocator, clock: failsafe.Clock) anyerror!void {
+    const policy = try failsafe.ratelimiter.Builder(i32).initSmooth(allocator, clock, 10, std.time.ns_per_s)
+        .withMaxWaitTime(10 * std.time.ns_per_ms)
+        .build();
+    defer policy.deinit(allocator);
+}
+
 fn configRecipe(allocator: std.mem.Allocator, runtime: failsafe.Runtime, clock: failsafe.Clock, environ_map: *std.process.Environ.Map) anyerror!void {
     const policies_json =
         \\[
@@ -352,6 +359,7 @@ pub fn main(init: std.process.Init) !void {
     try adaptiveThrottlerSnippet(allocator, clock.clock());
     try adaptiveLimiterSnippet(allocator, clock.clock());
     try prioritySnippet(allocator, io);
+    try rateLimiterSnippet(allocator, clock.clock());
     try configRecipe(allocator, runtime, clock.clock(), init.environ_map);
     try walkthroughRetryFallback(allocator, runtime);
     try walkthroughBreaker(allocator, runtime);
