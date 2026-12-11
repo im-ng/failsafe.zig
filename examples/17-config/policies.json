@@ -1,5 +1,9 @@
 [
   {
+    "type": "fallback",
+    "value": 0
+  },
+  {
     "type": "retry",
     "max_retries": 3,
     "delay_ms": 50,
@@ -9,9 +13,5 @@
     "type": "bulkhead",
     "max_concurrency": 4,
     "max_wait_ms": 100
-  },
-  {
-    "type": "fallback",
-    "value": 0
   }
 ]

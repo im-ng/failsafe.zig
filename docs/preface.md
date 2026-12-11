@@ -1,25 +1,33 @@
 # Preface
 
-This guide is about a small library for a practical problem. Calls fail. We want our
-Zig programs to handle that without scattering retry loops, timers, and counters
-through every service.
+This guide is about a small library for a practical problem. 
 
-`failsafe.zig` gives us one place to describe what should happen after a failure. The
-descriptions are values we can pass around, test, and compose. The runtime cost is a
-few function pointers and an arena per call.
+`Service calls may fail`
+
+We want our Zig programs to handle that without scattering retry loops, 
+timers, and counters through every service.
+
+`failsafe.zig` gives us one place to describe what should happen after a failure.
+
+The descriptions are values we can pass around, test, and compose. 
+
+The runtime cost is a few function pointers and an arena per call.
 
 ## What you will be able to do
 
 By the end of this guide you can:
 
-- wrap a Zig function with retry, fallback, timeout, breaker, bulkhead, rate
-  limiting, hedge, cache, and adaptive policies;
-- explain how policies compose and why order changes the result;
-- use a fake clock to test a 30-second backoff in milliseconds;
-- run work synchronously or with `std.Io.async` and cancel it safely;
-- attach the patterns to `std.http.Client`;
-- defend the design in a review: error model, cancellation, memory ownership, and
-  the rules that govern each result flag.
+- wrap a Zig function with `retry`, `fallback`, `timeout`, `breaker`, `bulkhead`, `rate
+  limiting`, `hedge`, `cache`, and `adaptive policies`
+- explain how policies compose and why order changes the result
+- use a fake clock to test a 30-second backoff in milliseconds
+- run work synchronously or with `std.Io.async` and cancel it safely
+- attach the patterns to `std.http.Client`
+- defend the design in a review: 
+  - error model
+  - cancellation
+  - memory ownership
+  - the rules that govern each result flag.
 
 ## What this guide is not
 
@@ -37,10 +45,9 @@ cheaper and more predictable. They do not remove the failure.
 
 - Zig **0.17.0**
 - no runtime dependencies outside the Zig standard library
-- a pinned source revision recorded in `UPSTREAM.md`
 
-Version drift matters. Zig 0.17 introduced the current `std.Io` API. Older versions
-will not compile this code.
+Version drift matters. Zig 0.17 introduced the current `std.Io` API. 
+Older versions will not compile this code.
 
 ## How the parts fit
 

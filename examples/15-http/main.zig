@@ -25,13 +25,13 @@ pub fn main(init: std.process.Init) !void {
     };
     var fetch_ctx = http.FetchContext{ .client = &client, .uri = uri };
 
-    const retry = http.retryBuilder(allocator, 100 * std.time.ns_per_ms).build();
+    const retry = try http.retryBuilder(allocator, 100 * std.time.ns_per_ms).build();
     defer retry.deinit(allocator);
     const policies = [_]failsafe.Policy(http.HttpResult){retry};
     var executor = failsafe.Executor(http.HttpResult).init(runtime, &policies);
     defer executor.deinit();
 
-    const outcome = executor.get(perform, .{&fetch_ctx});
+    const outcome = try executor.get(perform, .{&fetch_ctx});
     switch (outcome) {
         .ok => |result| std.debug.print("status: {d}\n", .{@backingInt(result.status)}),
         .fail => |err| std.debug.print("failed: {s}\n", .{@errorName(err.code)}),

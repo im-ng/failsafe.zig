@@ -15,7 +15,7 @@ zig build test -Doptimize=ReleaseSafe
 | Release | `zig build test -Doptimize=ReleaseSafe` | The same tests with runtime safety on. |
 | Cross target | `zig test -target x86_64-linux -OReleaseSafe -fno-emit-bin failsafe.zig` | Compiles for Linux without running. |
 | Documentation examples | `zig build docs-examples` | Type-checks every Zig snippet used in the guides. |
-| Local HTTP example | `zig build example-http-server` | Runs a local server and an HTTP retry chain offline. |
+| Local HTTP example | `cd examples && zig build 16-http-server` | Runs a local server and an HTTP retry chain offline. |
 | Documentation links | `python3 scripts/check_docs.py` | Checks internal links and balanced code fences. |
 
 ## Continuous integration

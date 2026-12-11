@@ -25,7 +25,7 @@ defined in the same example file. They are not library types.
 
 **Use when.** A call fails transiently and a short delay helps.
 
-Run it: `zig build example-retry-backoff`.
+Run it: `cd examples && zig build 02-retry-backoff`.
 
 ```zig
 const retry = try failsafe.retrypolicy.Builder(i32).init(allocator)
@@ -48,7 +48,7 @@ original error instead.
 
 **Use when.** Retries may fail and a safe default exists.
 
-Run it: `zig build example-retry-fallback`.
+Run it: `cd examples && zig build 03-retry-fallback`.
 
 ```zig
 const retry = try failsafe.retrypolicy.Builder(i32).init(allocator)
@@ -75,7 +75,7 @@ what we want. The first policy in the list is the outermost one.
 
 **Use when.** A call must give up after a deadline.
 
-Run it: `zig build example-timeout`.
+Run it: `cd examples && zig build 04-timeout`.
 
 ```zig
 const timeout_policy = try failsafe.timeout.Builder(i32).init(allocator, 200 * std.time.ns_per_ms).build();
@@ -93,7 +93,7 @@ its work. Timeout cancels the execution; it cannot kill a thread.
 
 **Use when.** A dependency is unhealthy and you also need to cap concurrency.
 
-Run it: `zig build example-breaker-bulkhead`.
+Run it: `cd examples && zig build 05-breaker-bulkhead`.
 
 ```zig
 const breaker_policy = try failsafe.circuitbreaker.Builder(i32).init(allocator, clock.clock())
@@ -121,7 +121,7 @@ not reached and no permit is taken.
 **Use when.** Repeated calls with the same key should hit a cache, and misses should
 be retried.
 
-Run it: `zig build example-cache-retry`.
+Run it: `cd examples && zig build 07-cache-retry`.
 
 ```zig
 var store = failsafe.cachepolicy.StringCache(i32).init(allocator);
@@ -144,7 +144,7 @@ var executor = failsafe.Executor(i32).init(runtime, &policies);
 
 **Use when.** An HTTP endpoint returns 429 or 5xx and tells us when to retry.
 
-Run it: `zig build example-http-retry`.
+Run it: `cd examples && zig build 14-http-retry`.
 
 ```zig
 var client = std.http.Client{ .allocator = allocator, .io = io };
@@ -161,15 +161,16 @@ const outcome = try executor.get(perform, .{&ctx});
 ```
 
 `perform` calls `failsafehttp.fetch(ctx)` and converts non-2xx statuses into failures
-with `failureFor(status, retry_after)`. `examples/http.zig` calls a public endpoint;
-`examples/http_server.zig` starts a local server that returns 503 twice and then 200.
-Run the offline version with `zig build example-http-server`. It needs no network.
+with `failureFor(status, retry_after)`. `examples/15-http` calls a public endpoint;
+`examples/16-http-server` starts a local server that returns 503 twice and then 200.
+Run the offline version with `cd examples && zig build 16-http-server`. It needs
+no network.
 
 ## Hedge a slow call
 
 **Use when.** Tail latency matters more than one extra request.
 
-Run it: `zig build example-hedge`.
+Run it: `cd examples && zig build 09-hedge`.
 
 ```zig
 const hedge = try failsafe.hedgepolicy.Builder(i32).init(allocator, clock.clock())
@@ -190,7 +191,7 @@ attempt with the winner's result.
 
 **Use when.** Independent calls can overlap.
 
-Run it: `zig build example-async`.
+Run it: `cd examples && zig build 13-async`.
 
 ```zig
 var results: [8]failsafe.ExecutionResult(i32) = undefined;
@@ -205,3 +206,107 @@ for (&results) |*result| {
 
 Call `result.cancel()` instead of `await()` to stop a call. gRPC is not part of this
 library.
+
+## Rate limiter
+
+**Use when.** Calls must stay within a fixed rate even when they arrive in bursts.
+
+Run it: `cd examples && zig build 06-rate-limiter`.
+
+```zig
+const policy = try failsafe.ratelimiter.Builder(i32).initSmooth(allocator, clock.clock(), 10, std.time.ns_per_s)
+    .withMaxWaitTime(10 * std.time.ns_per_ms)
+    .build();
+defer policy.deinit(allocator);
+```
+
+Smooth mode spaces calls evenly; bursty mode allows a batch per period. A wait
+longer than `max_wait` fails with `ErrExceeded`.
+
+## Budget
+
+**Use when.** Retries and hedges across many executions must stay within a share
+of all calls.
+
+Run it: `cd examples && zig build 08-budget`.
+
+```zig
+const budget = try failsafe.budget.Builder.init()
+    .withMaxRate(0.2)
+    .withMinConcurrency(3)
+    .build(allocator);
+defer allocator.destroy(budget);
+```
+
+Attach it to retry or hedge with `withBudget(budget)`. `withMinConcurrency(3)`
+lets the first few executions through before the rate cap applies.
+
+## Adaptive throttler
+
+**Use when.** Rejections should rise and fall with the observed failure rate.
+
+Run it: `cd examples && zig build 10-adaptive-throttler`.
+
+```zig
+const policy = try failsafe.adaptivethrottler.Builder(i32).init(allocator, clock.clock())
+    .withFailureRateThreshold(0.1, 1, 60 * std.time.ns_per_s)
+    .withMaxRejectionRate(0.9)
+    .build();
+defer policy.deinit(allocator);
+```
+
+The throttler computes a rejection probability from recent successes and
+failures. It does not queue callers.
+
+## Adaptive limiter
+
+**Use when.** Concurrency should follow observed latency instead of a fixed cap.
+
+Run it: `cd examples && zig build 11-adaptive-limiter`.
+
+```zig
+const policy = try failsafe.adaptivelimiter.Builder(i32).init(allocator, clock.clock())
+    .withLimits(1, 200, 20)
+    .withRecentWindow(std.time.ns_per_s, 30 * std.time.ns_per_s, 50)
+    .build();
+defer policy.deinit(allocator);
+```
+
+The limit starts at 20 and moves between 1 and 200 as round-trip samples arrive.
+
+## Priority
+
+**Use when.** Some callers should be shed before others under load.
+
+Run it: `cd examples && zig build 12-priority`.
+
+```zig
+var levels = try failsafe.priority.LevelTracker.init(allocator, 1000);
+defer levels.deinit();
+var prioritizer = failsafe.priority.Prioritizer.init(allocator, io, &levels);
+defer prioritizer.deinit();
+prioritizer.calibrate();
+```
+
+Register statistic sources with `prioritizer.register`, then feed observed
+levels with `recordLevel`. `rejectionThreshold()` is the current cutoff.
+
+## Config from JSON
+
+**Use when.** The chain should change with deployment settings instead of code.
+
+Run it: `cd examples && zig build 17-config`.
+
+```zig
+const env = failsafe.config.environMapSource(init.environ_map);
+var loaded = try failsafe.config.load(i32, allocator, clock.clock(), policies_json, env);
+defer loaded.deinit();
+
+const policies = loaded.policies;
+var executor = failsafe.Executor(i32).init(runtime, policies);
+defer executor.deinit();
+```
+
+`policies_json` is an array of policies, outermost first. `FAILSAFE_<TYPE>_<FIELD>`
+environment variables override individual fields. Listeners, delay functions,
+budgets, and custom error codes stay in code.
