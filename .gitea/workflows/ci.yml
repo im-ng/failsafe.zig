@@ -48,3 +48,6 @@ jobs:
         run: |
           bun install
           bunx vitepress build docs
+        env:
+          DOCS_BASE: ${{ vars.DOCS_BASE }}
+          DOCS_URL: ${{ vars.DOCS_URL }}

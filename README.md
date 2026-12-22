@@ -17,9 +17,9 @@ bun run docs:dev         # VitePress guides in docs/
 ```
 
 Start with [Introduction](docs/introduction.md). It explains the problem, the core
-model, and what the library is not. When hosting under a subpath, set `DOCS_BASE`, 
-for example `DOCS_BASE=/failsafe-zig/ bun run docs:build`. CI derives the subpath 
-from the repository name automatically, so Pages builds need no extra configuration.
+model, and what the library is not. Docs are served from the root by default. For
+a legacy GitHub Pages project URL, set `DOCS_BASE` explicitly, for example
+`DOCS_BASE=/failsafe.zig/ bun run docs:build`.
 
 ## What is implemented
 

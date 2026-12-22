@@ -1,13 +1,21 @@
 import { defineConfig } from "vitepress";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { withMermaid } from "vitepress-plugin-mermaid";
 
-// Set DOCS_BASE=/failsafe-zig/ when hosting under a subpath. GitHub and Gitea Pages
-// serve project sites under /<repo>/, so when DOCS_BASE is unset in CI the base is
-// derived from GITHUB_REPOSITORY; plain local builds stay at "/".
-const repoBase = process.env.GITHUB_REPOSITORY
-  ? `/${process.env.GITHUB_REPOSITORY.split("/")[1]}/`
-  : null;
-const base = process.env.DOCS_BASE || repoBase || "/";
+// Docs are served from the subdomain root by default. For a legacy GitHub
+// Pages project URL (/<repo>/), set DOCS_BASE to that path explicitly.
+function normalizeBase(value) {
+  const trimmed = String(value || "").trim();
+  if (!trimmed || trimmed === "/") return "/";
+  return `/${trimmed.replace(/^\/+|\/+$/g, "")}/`;
+}
+const base = normalizeBase(process.env.DOCS_BASE || "/");
+
+const siteUrl = (process.env.DOCS_URL || "https://im-ng.github.io/failsafe.zig/").replace(
+  /\/?$/,
+  "/",
+);
 
 export default withMermaid(
   defineConfig({
@@ -23,6 +31,12 @@ export default withMermaid(
       // backgrounds switch through VitePress's built-in --shiki-light and
       // --shiki-dark rules, matching the cronz docs site.
       theme: { light: "catppuccin-latte", dark: "catppuccin-mocha" },
+    },
+    buildEnd(siteConfig) {
+      writeFileSync(
+        join(siteConfig.outDir, "robots.txt"),
+        `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`,
+      );
     },
     themeConfig: {
       nav: [
